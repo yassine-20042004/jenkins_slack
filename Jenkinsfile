@@ -1,13 +1,13 @@
 pipeline {
     agent any
+
     tools {
         maven 'Maven'
-        jdk 'jdk21'   // optionnel si déjà dans l'image
     }
+
     options {
         timeout(time: 15, unit: 'MINUTES')
         buildDiscarder(logRotator(numToKeepStr: '10'))
-        disableConcurrentBuilds()
     }
 
     environment {
@@ -57,6 +57,14 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh 'mvn -B sonar:sonar -Dsonar.projectKey=mon-projet-slack -Dsonar.projectName=mon-projet-slack'
+                }
+            }
+        }
+
         stage('Package') {
             steps {
                 sh 'mvn -B package -DskipTests'
@@ -77,8 +85,8 @@ pipeline {
 *Branche:* ${env.BRANCH_NAME}
 *Build:* #${env.BUILD_NUMBER}
 *Commit:* ${env.GIT_COMMIT_MSG} (${env.GIT_SHORT_SHA})
-*Durée:* ${currentBuild.durationString}
-*Détails:* ${env.BUILD_URL}"""
+*SonarQube:* http://localhost:9000/dashboard?id=mon-projet-slack
+*Console:* ${env.BUILD_URL}"""
                 )
             }
         }
@@ -94,36 +102,8 @@ pipeline {
 *Branche:* ${env.BRANCH_NAME}
 *Build:* #${env.BUILD_NUMBER}
 *Commit:* ${env.GIT_COMMIT_MSG} (${env.GIT_SHORT_SHA})
+*SonarQube:* http://localhost:9000/dashboard?id=mon-projet-slack
 *Console:* ${env.BUILD_URL}console"""
-                )
-            }
-        }
-
-        unstable {
-            script {
-                slackSend(
-                    channel: env.SLACK_CHANNEL,
-                    color: 'warning',
-                    failOnError: false,
-                    message: """⚠️ *Build instable*
-*Job:* ${env.JOB_NAME}
-*Branche:* ${env.BRANCH_NAME}
-*Build:* #${env.BUILD_NUMBER}
-*Console:* ${env.BUILD_URL}console"""
-                )
-            }
-        }
-
-        aborted {
-            script {
-                slackSend(
-                    channel: env.SLACK_CHANNEL,
-                    color: '#808080',
-                    failOnError: false,
-                    message: """⏹️ *Build annulé*
-*Job:* ${env.JOB_NAME}
-*Branche:* ${env.BRANCH_NAME}
-*Build:* #${env.BUILD_NUMBER}"""
                 )
             }
         }
