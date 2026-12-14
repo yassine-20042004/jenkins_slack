@@ -23,7 +23,7 @@ public class App {
 
     public static void main(String[] args) {
         System.out.println("=== mon-projet-slack ===");
-        System.out.println("3 + 3 = " + add(3, 3));
+        System.out.println("2 + 3 = " + add(2, 3));
         System.out.println("10 - 4 = " + subtract(10, 4));
         System.out.println("6 * 7 = " + multiply(6, 7));
         System.out.println("20 / 5 = " + divide(20, 5));
