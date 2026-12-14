@@ -1,4 +1,4 @@
-# mon-projet-slack
+# mon-projet-slack2
 
 Petit projet Maven servant à démontrer :
 
